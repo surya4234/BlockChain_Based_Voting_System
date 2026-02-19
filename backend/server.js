@@ -11,7 +11,7 @@ const app = express();
 connectDB();
 
 app.use(cors({
-  origin: "http://localhost:5173", // React Vite default
+  origin: process.env.CLIENT_URL, // React Vite default
   credentials: true
 }));
 

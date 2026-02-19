@@ -17,34 +17,48 @@ function Login() {
   };
 
   const handleLogin = async (e) => {
-    e.preventDefault(); // Prevent page refresh
-    setError("");
+  e.preventDefault();
+  setError("");
 
-    if (!formData.email || !formData.password) {
-      setError("Please enter both email and password");
+  if (!formData.email || !formData.password) {
+    setError("Please enter both email and password");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const res = await axios.post(
+      `${process.env.REACT_APP_API_URL}/api/auth/login`,
+      formData,
+      {
+        withCredentials: true, 
+      }
+    );
+
+    const { role, message } = res.data;
+
+    if (!role) {
+      setError(message || "Invalid server response");
       return;
     }
 
-    try {
-      setLoading(true);
-      const res = await axios.post("http://localhost:5000/login", formData);
-      const { token, role, message } = res.data;
+    // If using cookie-based auth, no need to store token in localStorage
+    localStorage.setItem("role", role);
 
-      if (!token || !role) {
-        setError(message || "Invalid server response");
-        return;
-      }
+    role === "admin"
+      ? navigate("/admin-dashboard")
+      : navigate("/user-dashboard");
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
-
-      role === "admin" ? navigate("/admin-dashboard") : navigate("/user-dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed. Check your credentials.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Login failed. Check your credentials."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-[#05070a] flex items-center justify-center p-6 relative overflow-hidden">

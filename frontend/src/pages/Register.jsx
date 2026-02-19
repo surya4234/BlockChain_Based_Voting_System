@@ -3,21 +3,6 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Phone, Calendar, Mail, Lock, UserPlus, ArrowLeft, CheckCircle2 } from "lucide-react";
-// function logout(reason = "Logged Out") {
-//   setAccount(null);
-//   setContract(null);
-//   setIsAdmin(false);
-
-//   setElectionId(0);
-//   setElection(null);
-//   setStatus("No Election");
-
-//   setCandidates([]);
-//   setWinner(null);
-//   setTotalVotes(0);
-
-//   toast.success(reason);
-// }
 
 function Register() {
   const [user, setUser] = useState({
@@ -38,19 +23,27 @@ function Register() {
   };
 
   const register = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await axios.post("http://localhost:5000/register", user);
-      setSuccess(true);
-      // Give the user a moment to see the success state before redirecting
-      setTimeout(() => navigate("/login"), 2000);
-    } catch (err) {
-      alert(err.response?.data?.message || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+  e.preventDefault();
+  setLoading(true);
+
+  try {
+    const res = await axios.post(
+      `${process.env.REACT_APP_API_URL}/api/auth/register`,
+      user,
+      { withCredentials: true }
+    );
+
+    setSuccess(true);
+
+    setTimeout(() => navigate("/login"), 2000);
+
+  } catch (err) {
+    alert(err.response?.data?.message || "Registration failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-[#05070a] text-white flex items-center justify-center p-4 lg:p-8 relative overflow-hidden">
